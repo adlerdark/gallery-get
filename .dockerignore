@@ -1,0 +1,9 @@
+.git
+.github
+.amo-keys
+.env
+config
+downloads
+deploy
+**/__pycache__
+*.md

@@ -1,0 +1,3 @@
+/* Extension-only tweaks on top of the web UI's style.css */
+header .grow { flex: 1; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+main { padding-bottom: 120px; }

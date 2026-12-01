@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>gallery-get</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="picker.css">
+</head>
+<body>
+<header>
+  <h1>gallery-get</h1>
+  <div class="page-info grow"><strong id="page-title">Scanning…</strong> <span id="page-site" class="muted"></span></div>
+  <button id="rescan-btn" class="ghost" title="Scan the page again (e.g. after scrolling to load more)">↻ Rescan</button>
+  <button id="settings-btn" class="ghost" title="Settings">⚙</button>
+</header>
+
+<main>
+  <div id="status" class="status"></div>
+  <div id="groups"></div>
+</main>
+
+<footer id="bar">
+  <span id="sel-count">0 selected</span>
+  <label class="folder" id="files-box">Save to
+    <span class="root">Downloads/</span>
+    <input id="folder" type="text" spellcheck="false">
+  </label>
+  <label class="folder" id="zip-box">ZIP name
+    <input id="zipname" type="text" spellcheck="false">
+    <span class="root">.zip</span>
+  </label>
+  <select id="mode" title="How to save">
+    <option value="files">Files → Downloads folder</option>
+    <option value="zip">ZIP (Save As…)</option>
+  </select>
+  <button id="dl-btn">Download</button>
+  <div id="progress" hidden>
+    <div class="track"><div class="fill" id="prog-fill"></div></div>
+    <span id="prog-text"></span>
+    <button id="cancel-btn" class="ghost" type="button">Cancel</button>
+  </div>
+</footer>
+
+<dialog id="settings-dlg">
+  <form method="dialog" id="settings-form">
+    <h2>Settings</h2>
+    <label>Default way to save
+      <select name="save_mode">
+        <option value="files">Separate files into a Downloads subfolder</option>
+        <option value="zip">One ZIP, choosing where with Save As</option>
+      </select>
+      <small>You can switch for each download in the bottom bar.</small>
+    </label>
+    <label>ZIP name template
+      <input name="zip_template" type="text" spellcheck="false">
+    </label>
+    <label class="inline"><input type="checkbox" name="zip_subfolder"> Put the images in a folder inside the ZIP</label>
+    <label>Folder template (separate files)
+      <input name="folder_template" type="text" spellcheck="false">
+      <small>Inside Firefox's Downloads folder (Firefox only lets extensions save there).
+        Placeholders: <code>{site}</code> <code>{title}</code> <code>{date}</code></small>
+    </label>
+    <label>File names
+      <select name="filename_mode">
+        <option value="original">Original name (from URL)</option>
+        <option value="numbered">Numbered (001.jpg…)</option>
+        <option value="numbered_original">Numbered + original (001_name.jpg)</option>
+      </select>
+    </label>
+    <label>If a file already exists
+      <select name="conflict">
+        <option value="uniquify">Save as “name(1)”</option>
+        <option value="overwrite">Overwrite</option>
+      </select>
+    </label>
+    <label>Parallel downloads
+      <input name="concurrency" type="number" min="1" max="16">
+    </label>
+    <fieldset>
+      <legend>Pre-select after scan</legend>
+      <label class="inline"><input type="checkbox" name="sg_direct"> Linked full-size</label>
+      <label class="inline"><input type="checkbox" name="sg_linked"> Linked pages</label>
+      <label class="inline"><input type="checkbox" name="sg_inline"> Other images</label>
+    </fieldset>
+    <label class="inline"><input type="checkbox" name="erase_finished"> Remove finished files from Firefox's downloads list</label>
+    <div class="actions">
+      <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+      <button value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="lightbox" hidden><img alt=""></div>
+
+<script src="common.js"></script>
+<script src="zip.js"></script>
+<script src="picker.js"></script>
+</body>
+</html>

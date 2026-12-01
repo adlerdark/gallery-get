@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local settings and secrets
+.env
+.amo-keys
+
+# Runtime data
+config/
+downloads/
+
+# Local Portainer stack (absolute paths to this checkout)
+deploy/*.local.yml
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

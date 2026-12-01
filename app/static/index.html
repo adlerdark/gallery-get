@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gallery-get</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1><a href="/" id="home-link">gallery-get</a></h1>
+  <form id="scan-form">
+    <input id="url" type="url" placeholder="Paste a gallery page URL…" required autofocus>
+    <button type="submit" id="scan-btn">Scan</button>
+  </form>
+  <a class="ghost-link" href="/extension/gallery-get.xpi" id="ext-link" title="Download the Firefox extension">🧩 Extension</a>
+  <button id="settings-btn" class="ghost" title="Settings">⚙</button>
+</header>
+
+<main>
+  <div id="status" class="status"></div>
+
+  <section id="results" hidden>
+    <div class="page-info">
+      <div><strong id="page-title"></strong> <span id="page-site" class="muted"></span></div>
+    </div>
+    <div id="groups"></div>
+  </section>
+
+  <div id="empty" class="empty">
+    <p>Paste a gallery URL and hit <b>Scan</b>. Thumbnails that link straight to full-size images are
+      pre-selected. Click to toggle, shift-click to select a range.</p>
+    <p class="muted">Tip: open <code>/?url=&lt;gallery url&gt;</code> to scan automatically (handy as a bookmarklet).</p>
+    <p class="muted">Bookmarklet: <a id="bookmarklet" href="#">gallery-get this page</a> — drag it to your toolbar.</p>
+    <p class="muted">Or get the <a href="/extension/gallery-get.xpi">Firefox extension</a> (<span id="ext-ver"></span>): it reads
+      the page in your own tab (so JavaScript-built and logged-in galleries work) and saves loose files into a
+      Downloads subfolder without asking for each one.</p>
+  </div>
+</main>
+
+<footer id="bar" hidden>
+  <span id="sel-count">0 selected</span>
+  <label class="folder" id="zip-box">ZIP name
+    <input id="zipname" type="text" spellcheck="false">
+    <span class="root">.zip</span>
+  </label>
+  <label class="folder" id="server-box">Save on server to
+    <span class="root" id="root-label"></span>
+    <input id="folder" type="text" spellcheck="false">
+    <button id="browse-btn" class="ghost" type="button" title="Browse folders">📁</button>
+  </label>
+  <select id="mode" title="Where to save">
+    <option value="zip">As ZIP</option>
+    <option value="files">Files → Firefox downloads</option>
+    <option value="server">Server folder</option>
+  </select>
+  <button id="dl-btn">Download</button>
+  <div id="progress" hidden>
+    <div class="track"><div class="fill" id="prog-fill"></div></div>
+    <span id="prog-text"></span>
+    <button id="cancel-btn" class="ghost" type="button">Cancel</button>
+  </div>
+</footer>
+
+<dialog id="settings-dlg">
+  <form method="dialog" id="settings-form">
+    <h2>Settings</h2>
+    <label>Save downloads
+      <select name="save_mode">
+        <option value="zip">One ZIP through Firefox (you choose the folder)</option>
+        <option value="files">Separate files into Firefox's download folder</option>
+        <option value="server">Directly into a folder on the server</option>
+      </select>
+      <small>The default; you can switch per download in the bottom bar. ZIP: turn on Firefox → Settings → Downloads →
+        “Always ask you where to save files” to pick the folder. Separate files: turn that <b>off</b>, or Firefox asks for every file.</small>
+    </label>
+    <label>ZIP name template
+      <input name="zip_template" type="text" spellcheck="false">
+      <small>Placeholders: <code>{site}</code> <code>{title}</code> <code>{date}</code></small>
+    </label>
+    <label class="inline"><input type="checkbox" name="zip_subfolder"> Put the images in a folder inside the ZIP</label>
+    <label>Server folder template
+      <input name="folder_template" type="text" spellcheck="false">
+      <small>Server mode only. Relative to <code id="set-root"></code>.</small>
+    </label>
+    <label>File names
+      <select name="filename_mode">
+        <option value="original">Original name (from URL)</option>
+        <option value="numbered">Numbered (001.jpg…)</option>
+        <option value="numbered_original">Numbered + original (001_name.jpg)</option>
+      </select>
+    </label>
+    <label>If a file already exists (server mode)
+      <select name="on_exists">
+        <option value="skip">Skip it</option>
+        <option value="rename">Save as “name (2)”</option>
+        <option value="overwrite">Overwrite</option>
+      </select>
+    </label>
+    <label>Parallel downloads
+      <input name="concurrency" type="number" min="1" max="16">
+    </label>
+    <fieldset>
+      <legend>Pre-select after scan</legend>
+      <label class="inline"><input type="checkbox" name="sg_direct"> Linked full-size</label>
+      <label class="inline"><input type="checkbox" name="sg_linked"> Linked pages</label>
+      <label class="inline"><input type="checkbox" name="sg_inline"> Other images</label>
+    </fieldset>
+    <label>User-Agent
+      <input name="user_agent" type="text" spellcheck="false">
+    </label>
+    <div class="actions">
+      <button value="cancel" class="ghost" formnovalidate>Cancel</button>
+      <button value="save" id="settings-save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="folder-dlg">
+  <h2>Choose folder</h2>
+  <div class="crumbs" id="crumbs"></div>
+  <ul id="folder-list"></ul>
+  <div class="actions">
+    <input id="new-folder" type="text" placeholder="New subfolder name">
+    <button class="ghost" id="folder-cancel" type="button">Cancel</button>
+    <button id="folder-pick" type="button">Use this folder</button>
+  </div>
+</dialog>
+
+<div id="lightbox" hidden><img alt=""></div>
+<iframe name="dl-frame" id="dl-frame" hidden></iframe>
+<form id="zip-form" method="post" action="/api/zip" target="dl-frame" hidden><input type="hidden" name="payload"></form>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# gallery-get - Portainer stack (Stacks -> Add stack -> Web editor), or `docker compose up -d`.
+#
+# The image comes ready-made from GitHub's registry (ghcr.io/adlerdark/gallery-get). To upgrade:
+# Portainer -> the stack -> Update the stack with "Re-pull image" on (compose: docker compose pull && up -d).
+# Building it yourself instead: replace `image:` with `build: .` and run `docker compose up -d --build`.
+#
+# In Portainer, use full paths for the volumes (not ./ or ~), e.g. /home/YOU/docker/gallery-get/config.
+# Then open http://<host>:8383
+services:
+  gallery-get:
+    image: ghcr.io/adlerdark/gallery-get:latest   # or a fixed version, e.g. ghcr.io/adlerdark/gallery-get:1.0.0
+    container_name: gallery-get
+    restart: unless-stopped
+    # Files are written as this user so they're yours on the host
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "${WEB_PORT:-8383}:8383"
+    environment:
+      - TZ=${TZ:-America/New_York}
+      # Optional HTTP basic auth (leave empty to disable)
+      - AUTH_USER=${AUTH_USER:-}
+      - AUTH_PASS=${AUTH_PASS:-}
+    volumes:
+      - ${CONFIG_PATH:-./config}:/config            # settings.json, signed extension (config/extension/*.xpi)
+      - ${DOWNLOAD_PATH:-./downloads}:/downloads    # "Server" mode saves everything under here
