@@ -6,6 +6,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ .
 COPY extension/ ./extension/
+# signed .xpi from the latest GitHub release (the workflow puts it here; empty in a local build)
+COPY extension-signed/ ./extension-signed/
 
 ENV DOWNLOAD_ROOT=/downloads CONFIG_DIR=/config PYTHONUNBUFFERED=1
 EXPOSE 8383

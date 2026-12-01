@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "gallery-get",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Pick images from a gallery page and download the full-size versions into a Downloads subfolder or a ZIP.",
   "browser_specific_settings": {
     "gecko": { "id": "gallery-get-87577b04@private", "strict_min_version": "115.0" }

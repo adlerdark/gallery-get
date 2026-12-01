@@ -45,8 +45,8 @@ Galleries built by JavaScript or behind a login (the Firefox extension will read
 `GET /api/jobs/{id}` · `POST /api/jobs/{id}/cancel` · `GET /api/folders?path=` · `GET|PUT /api/settings` · `GET /api/proxy?u=&r=`
 
 ## Firefox extension (`extension/`)
-The source is in `extension/`. The web UI serves it as `/extension/gallery-get.xpi` (the **🧩 Extension** button) and adds
-`app/static/style.css` when it packs it.
+The source is in `extension/`. The web UI serves it as `/extension/gallery-get.xpi` (the **🧩 Extension** button): the signed
+release build when it has one, otherwise the unsigned source packed with `app/static/style.css`.
 
 - Click the toolbar button, or right-click → "gallery-get: pick images on this page", on a gallery tab. A picker window opens.
 - It scans the **live page in your tab**, so galleries built by JavaScript or behind a login work. For galleries that
@@ -58,11 +58,16 @@ The source is in `extension/`. The web UI serves it as `/extension/gallery-get.x
   opens Firefox's Save As dialog so you choose the folder. Images that fail are listed in `_failed.txt` inside the ZIP.
 
 ### Installing
-Release Firefox only installs **signed** extensions permanently. Options:
-1. **Try it now:** `about:debugging#/runtime/this-firefox` → *Load Temporary Add-on…* → choose the downloaded `.xpi`.
-   It stays until Firefox restarts.
-2. **Sign it for yourself (free):** make an addons.mozilla.org account, create API keys, then run
-   `web-ext sign --channel=unlisted --source-dir extension --api-key … --api-secret …`. This is self-distribution, so it
-   isn't listed publicly. Put the signed `.xpi` in `config/extension/`, and the web UI serves that file instead.
-   Bump `version` in `manifest.json` before each re-sign.
-3. Firefox Developer Edition, Nightly or ESR with `xpinstall.signatures.required = false` in `about:config`.
+Download the signed `gallery-get-X.Y.Z.xpi` from the [latest release](https://github.com/adlerdark/gallery-get/releases/latest),
+or click **🧩 Extension** in the web UI (the Docker image includes the signed build). Open the file in Firefox, or drag it onto a
+Firefox window, and confirm. It's signed by Mozilla (unlisted, self-distributed), so regular Firefox installs it permanently.
+
+To install a newer version, download and open the new `.xpi` the same way.
+
+### Releasing (maintainer)
+1. Bump `version` in `extension/manifest.json` (Mozilla never signs the same version twice).
+2. Commit, then `git tag vX.Y.Z && git push && git push --tags` — the tag must match the manifest version.
+
+The workflow signs the extension with addons.mozilla.org (repo secrets `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`), attaches it to
+a GitHub release, and builds `ghcr.io/adlerdark/gallery-get:X.Y.Z` and `:latest` with it inside.
+A signed `.xpi` dropped into `config/extension/` is served instead when its version is higher.

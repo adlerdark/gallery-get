@@ -28,6 +28,7 @@ CONFIG_DIR = Path(os.environ.get("CONFIG_DIR", "/config"))
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
 STATIC_DIR = Path(__file__).parent / "static"
 EXTENSION_DIR = Path(os.environ.get("EXTENSION_DIR", Path(__file__).parent / "extension"))
+SIGNED_DIR = Path(os.environ.get("SIGNED_EXTENSION_DIR", Path(__file__).parent / "extension-signed"))
 AUTH_USER = os.environ.get("AUTH_USER", "")
 AUTH_PASS = os.environ.get("AUTH_PASS", "")
 
@@ -439,12 +440,23 @@ def _extension_version():
         return "0"
 
 
+def _xpi_version(p):
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", p.name)
+    return tuple(int(x) for x in m.groups()) if m else (0, 0, 0)
+
+
+def _signed_xpi():
+    """Newest signed build: the one built into the image (from the GitHub release) or one dropped into <config>/extension/."""
+    found = [p for d in (SIGNED_DIR, CONFIG_DIR / "extension") if d.is_dir() for p in d.glob("*.xpi")]
+    return max(found, key=lambda p: (_xpi_version(p), p.stat().st_mtime)) if found else None
+
+
 @app.get("/extension/gallery-get.xpi")
 def extension_xpi():
-    """A signed build dropped into <config>/extension/ wins; otherwise pack the unsigned source."""
-    signed = sorted((CONFIG_DIR / "extension").glob("*.xpi"), key=lambda p: p.stat().st_mtime)
+    """Serve the newest signed build; with none, pack the unsigned source."""
+    signed = _signed_xpi()
     if signed:
-        return FileResponse(signed[-1], media_type="application/x-xpinstall", filename=signed[-1].name)
+        return FileResponse(signed, media_type="application/x-xpinstall", filename=signed.name)
     import io
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -458,10 +470,9 @@ def extension_xpi():
 
 @app.get("/api/extension")
 def extension_info():
-    signed = sorted((CONFIG_DIR / "extension").glob("*.xpi"), key=lambda p: p.stat().st_mtime)
+    signed = _signed_xpi()
     if signed:  # report the version of the file actually served
-        m = re.search(r"(\d+\.\d+\.\d+)", signed[-1].name)
-        return {"version": m.group(1) if m else "?", "signed": True, "source_version": _extension_version()}
+        return {"version": ".".join(map(str, _xpi_version(signed))), "signed": True, "source_version": _extension_version()}
     return {"version": _extension_version(), "signed": False, "source_version": _extension_version()}
 
 
